@@ -1,0 +1,22 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@vocab": "https://cleanopsopenspec.org/vocab#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "order_rank": {
+      "@type": "xsd:integer"
+    },
+    "dwell_sec": {
+      "@type": "xsd:integer"
+    },
+    "duration_sec": {
+      "@type": "xsd:integer"
+    },
+    "proof_required": {
+      "@type": "xsd:boolean"
+    },
+    "rewet_check": {
+      "@type": "xsd:boolean"
+    }
+  }
+}
