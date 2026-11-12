@@ -2,7 +2,7 @@
 
 A vendor-neutral, machine-readable JSON-LD format for cleaning plans, updates, and verification — so a turnover note, a dilution ratio, and a photo-proof requirement survive a switch between a PMS, a turnover app, a CMMS, and a spreadsheet without being rebuilt by hand every time.
 
-**Current version: v2.2** (2026-07-30) — see [CHANGELOG.md](CHANGELOG.md) for the full history.
+**Current version: v2.3** (2026-11-12) — see [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 - [SPEC.md](SPEC.md) — the specification, chapter by chapter
 - [context.jsonld](context.jsonld) — the canonical JSON-LD `@context` every `.cleanops` document points at
