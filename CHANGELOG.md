@@ -2,6 +2,10 @@
 
 All notable changes to the Clean Ops Open Spec format.
 
+## v2.4 — 2026-11-23
+
+Added background dwell timers and linked return tasks — a dwell no longer blocks the checklist.
+
 ## v2.3 — 2026-11-12
 
 Added recurrence field to distinguish routine checks from deep cleans.

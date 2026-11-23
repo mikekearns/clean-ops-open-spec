@@ -1,4 +1,4 @@
-# Clean Ops Open Spec — v2.0 / v2.2 / v2.3 baseline
+# Clean Ops Open Spec — v2.4
 
 A vendor-neutral, machine-readable JSON-LD format for describing, exchanging, and verifying cleaning plans across property management systems, turnover apps, CMMS platforms, and inspection tools.
 
@@ -76,12 +76,14 @@ The task object binds human instructions to machine-enforceable controls. IDs su
 - label must be readable without inspecting parent objects.
 - order_rank is an integer within the zone.
 - recurrence distinguishes routine, turnover, and deep-clean work.
+- after_dwell_of (v2.4) marks a task as the return step for another task's background dwell, and stays locked until that dwell elapses — see Chapter 05.
 
 ```json
 {
   "task_id": "tsk_01HZX9Q3",
   "label": "Wipe disinfected surfaces once dwell is complete",
   "order_rank": 40,
+  "after_dwell_of": "tsk_01HZX9Q2",
   "proof_required": true,
   "version": "1.0.0"
 }
@@ -108,6 +110,8 @@ Product, dilution, wet-contact time, PPE, hazards, and lockout instructions live
 - Product references should include an SDS or internal catalog ID.
 - A safety hold blocks completion until released.
 - chemicals is an array — a single object is accepted for one product and treated as a one-item array.
+- dwell_mode (v2.4) sets enforcement: advisory (default, v2.3 behavior), blocking, or background.
+- rewet_check (v2.4), if true, restarts a background timer when the cleaner reports dry surfaces and reapplies.
 
 ```json
 {
@@ -115,6 +119,9 @@ Product, dilution, wet-contact time, PPE, hazards, and lockout instructions live
     "product": "Sporicidal hydrogen peroxide",
     "dilution": "RTU",
     "dwell_sec": 300,
+    "dwell_mode": "background",
+    "timer_label": "AHP dwell, ICU bay 12",
+    "rewet_check": true,
     "ppe": ["N95 respirator", "isolation gown", "nitrile gloves"]
   }]
 }
@@ -173,6 +180,7 @@ Plan versions describe the document release. Task versions describe definition c
 - Preserve task_id across non-destructive edits.
 - Store plan_version and task_version on completion.
 - Never mutate a signed audit record.
+- For a background or blocking dwell (v2.4), the completion record should also carry dwell_started_at, dwell_met_at, and dwell_elapsed_sec so the contact time is provable, not just claimed.
 
 ```json
 {
@@ -180,7 +188,9 @@ Plan versions describe the document release. Task versions describe definition c
     "task_id": "tsk_01HZX9Q2",
     "plan_version": "2.4.0",
     "task_version": "1.2.0",
-    "completed_at": "2026-11-23T19:11:00Z"
+    "completed_at": "2026-11-23T19:11:00Z",
+    "dwell_started_at": "2026-11-23T19:01:00Z",
+    "dwell_met_at": "2026-11-23T19:11:00Z"
   }
 }
 ```
@@ -234,6 +244,7 @@ When proof_required is true, the task cannot complete without evidence captured 
 - Associate every asset with task_id and completion_id.
 - Declare minimum and maximum photo counts.
 - Retention and privacy remain implementation policy.
+- Put proof_required on the return task, not the apply task, for a background or blocking dwell (v2.4) — evidence taken at application cannot show the contact time was met.
 - Proof on a return task (after_dwell_of) must be timestamped at or after the apply task's dwell_met_at, unless an exception was logged under Chapter 05.
 
 ```json
