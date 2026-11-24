@@ -1,4 +1,4 @@
-# Clean Ops Open Spec — v2.4
+# Clean Ops Open Spec — v2.5
 
 A vendor-neutral, machine-readable JSON-LD format for describing, exchanging, and verifying cleaning plans across property management systems, turnover apps, CMMS platforms, and inspection tools.
 
@@ -46,12 +46,16 @@ A dot-separated zone.path addresses the same structure from a single suite to a 
 - Sibling keys must be unique.
 - Every zone may expose a qr_code_url.
 - Moving a task does not change its task_id.
+- zone_type (v2.5) categorizes the zone — restroom, food_prep, clinical, iso_lab, office, exterior, mechanical, or general — so a validator can flag an unsafe route between zone types without parsing labels (see Chapter 05).
+- surface (v2.5) names the zone's dominant material, e.g. marble, terrazzo, rubber, or lvt, so a task's chemicals can be checked against it without re-stating the surface on every task (see Chapter 04).
 
 ```json
 {
   "zone": {
     "path": "building.floor_3.zone_03.primary_bath.vanity",
     "label": "Primary bath vanity",
+    "zone_type": "restroom",
+    "surface": "marble",
     "qr_code_url": "https://example.org/z/8f2a1c1e"
   }
 }
@@ -77,6 +81,9 @@ The task object binds human instructions to machine-enforceable controls. IDs su
 - order_rank is an integer within the zone.
 - recurrence distinguishes routine, turnover, and deep-clean work.
 - after_dwell_of (v2.4) marks a task as the return step for another task's background dwell, and stays locked until that dwell elapses — see Chapter 05.
+- duration_sec (v2.5) estimates hands-on labor time, in seconds, separate from any chemical's dwell_sec — the basis for a true minimum-turnover calculation (see Chapter 05).
+- task_class (v2.5) tags a task's role in the sequence — general, high_surface, floor, ppe_change, disinfect, restock, safety_check, or reset — so ordering and cross-contamination rules can be checked without parsing the label text.
+- surface_tags (v2.5) overrides the zone's surface for this one task, when it touches a different material than the zone's default.
 
 ```json
 {
@@ -85,6 +92,8 @@ The task object binds human instructions to machine-enforceable controls. IDs su
   "order_rank": 40,
   "after_dwell_of": "tsk_01HZX9Q2",
   "proof_required": true,
+  "task_class": "general",
+  "duration_sec": 90,
   "version": "1.0.0"
 }
 ```
@@ -150,6 +159,9 @@ Conformant software executes tasks in ascending order. Skips require an exceptio
 - Completing a task whose chemical has dwell_mode: "background" starts a timer and lets the checklist advance — the linked return task (after_dwell_of) stays locked until the timer elapses.
 - Working ahead past a locked return task is not a skip and needs no exception; completing a return task before its dwell ends does.
 - A blocking dwell (dwell_mode: "blocking") keeps that task's own checkbox disabled until dwell_sec has elapsed.
+- task_class (v2.5) lets a validator catch a floor task ranked ahead of a high_surface task in the same zone — debris falling onto a just-mopped floor.
+- zone_type (v2.5) lets a validator flag a route that moves from a restroom zone straight into a food_prep zone with no ppe_change task logged in between.
+- duration_sec (v2.5), summed across a zone's tasks plus any blocking dwell_sec and unabsorbed background dwell_sec, gives the true minimum turnover time — a scheduled window shorter than that is a scheduling bug, not a performance problem.
 
 ```json
 {

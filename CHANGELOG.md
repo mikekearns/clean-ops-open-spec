@@ -2,6 +2,10 @@
 
 All notable changes to the Clean Ops Open Spec format.
 
+## v2.5 — 2026-11-24
+
+Added duration_sec, task_class, zone_type, and surface — the fields behind scheduling and cross-contamination linting.
+
 ## v2.4 — 2026-11-23
 
 Added background dwell timers and linked return tasks — a dwell no longer blocks the checklist.
