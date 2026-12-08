@@ -1,5 +1,7 @@
 # Clean Ops Open Spec
 
+![Clean Ops Open Spec](clean_ops_open_spec_hero.jpeg)
+
 A vendor-neutral, machine-readable JSON-LD format for cleaning plans, updates, and verification — so a turnover note, a dilution ratio, and a photo-proof requirement survive a switch between a PMS, a turnover app, a CMMS, and a spreadsheet without being rebuilt by hand every time.
 
 **Current version: v2.5** (2026-11-24) — see [CHANGELOG.md](CHANGELOG.md) for the full history.
